@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abdennour — Portfolio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&amp;family=Raleway:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root { --vh: 1vh; }
+    body { font-family: 'Raleway', sans-serif; cursor: none; overflow-x: hidden; }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .glass { background: rgba(15, 15, 30, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+    .glass-strong { background: rgba(10, 10, 25, 0.75); backdrop-filter: blur(30px); border: 1px solid rgba(255,255,255,0.1); }
+    #particles-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .skill-card { transition: all 0.3s ease; }
+    .skill-card:hover { transform: translateY(-4px); box-shadow: 0 0 30px rgba(59,130,246,0.2); }
+    .portfolio-card { transition: all 0.4s ease; position: relative; border-radius: 1rem; overflow: hidden; }
+    .portfolio-card::before { content:''; position:absolute; inset:-2px; border-radius:1rem; background: conic-gradient(from var(--angle,0deg), #3b82f6, #6366f1, #8b5cf6, #3b82f6); opacity:0; transition: opacity 0.4s; z-index:1; }
+    .portfolio-card:hover::before { opacity:1; animation: spin-border 3s linear infinite; }
+    .portfolio-card > * { position: relative; z-index: 2; }
+    .portfolio-card .card-inner { border-radius: 0.875rem; overflow: hidden; background: #0a0a1a; }
+    .portfolio-card:hover { transform: translateY(-8px); box-shadow: 0 0 40px rgba(59,130,246,0.3); }
+    .portfolio-card:hover .portfolio-overlay { opacity: 1; }
+    .portfolio-card:hover .card-img { transform: scale(1.1); }
+    .card-img { transition: transform 0.6s ease; }
+    .portfolio-overlay { opacity: 0; transition: opacity 0.4s ease; }
+    @keyframes spin-border { to { --angle: 360deg; } }
+    @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    .gallery-item { transition: transform 0.4s ease; cursor: pointer; }
+    .gallery-item:hover { transform: scale(1.05); z-index: 10; }
+    .typewriter-cursor { animation: blink 1s infinite; }
+    @keyframes blink { 0%,50% { opacity:1; } 51%,100% { opacity:0; } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .float-anim { animation: float 6s ease-in-out infinite; }
+    .hero-bg { position: absolute; inset: 0; }
+    .hero-bg::after { content:''; position:absolute; inset:0; background: linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, rgba(5,5,20,0.9) 100%); }
+    html { scroll-behavior: smooth; }
+
+    /* Film grain */
+    .film-grain { position: fixed; inset: 0; opacity: 0.04; pointer-events: none; mix-blend-mode: overlay; z-index: 9990; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: grainMove 0.5s steps(4) infinite; }
+    @keyframes grainMove { 0% { transform: translate(0,0); } 25% { transform: translate(-2px,3px); } 50% { transform: translate(3px,-1px); } 75% { transform: translate(-1px,-3px); } 100% { transform: translate(2px,1px); } }
+
+    /* Chromatic aberration */
+    .chromatic:hover { text-shadow: -2px 0 rgba(255,0,0,0.4), 2px 0 rgba(0,100,255,0.4); }
+    .portfolio-card:hover .card-inner { filter: drop-shadow(-1px 0 rgba(255,0,0,0.3)) drop-shadow(1px 0 rgba(0,100,255,0.3)); }
+
+    /* Loading screen */
+    #loading-screen { position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#050514; transition: opacity 0.8s ease, visibility 0.8s; }
+    #loading-screen.hide { opacity:0; visibility:hidden; }
+    #loading-screen .logo-letter { font-family:'Playfair Display',serif; font-size:6rem; font-weight:900; color:#3b82f6; animation: pulse-logo 1.5s ease-in-out infinite; }
+    @keyframes pulse-logo { 0%,100%{ opacity:0.6; transform:scale(1); } 50%{ opacity:1; transform:scale(1.1); } }
+    #loading-screen .load-text { color:#94a3b8; margin-top:1.5rem; font-size:0.875rem; letter-spacing:0.1em; }
+
+    /* Signal distortion */
+    .signal-distort { animation: signalGlitch 0.3s ease forwards; }
+    @keyframes signalGlitch { 0% { opacity:0.7; filter: blur(2px) hue-rotate(20deg); transform: translateX(-2px); } 30% { opacity:0.9; filter: blur(0) hue-rotate(-10deg); transform: translateX(1px); } 60% { filter: none; transform: translateX(-1px); } 100% { opacity:1; filter:none; transform:translateX(0); } }
+
+    /* Depth blur */
+    .depth-bg { transition: filter 0.5s ease; }
+    body.scrolling .depth-bg { filter: blur(2px); }
+
+    /* Timeline */
+    .timeline-item { position:relative; padding-left:2.5rem; }
+    .timeline-item::before { content:''; position:absolute; left:0.5rem; top:0.5rem; width:10px; height:10px; border-radius:50%; background:#3b82f6; box-shadow: 0 0 10px #3b82f6; }
+    .timeline-line { position:absolute; left:0.75rem; top:1.5rem; bottom:0; width:2px; background: linear-gradient(to bottom, rgba(59,130,246,0.5), transparent); }
+    .timeline-item.glow-active::before { box-shadow: 0 0 20px #3b82f6, 0 0 40px #6366f1; }
+
+    /* Arabic floating - parallax layer */
+    .arabic-float { position:fixed; color: rgba(59,130,246,0.06); font-size:1.5rem; font-family:'Playfair Display',serif; pointer-events:none; z-index:1; white-space:nowrap; animation: drift 30s linear infinite; }
+    @keyframes drift { 0%{ transform: translateY(0) translateX(0); } 100%{ transform: translateY(-100vh) translateX(50px); } }
+
+    /* Now Playing */
+    .now-playing-bar { height:3px; background: linear-gradient(90deg, #3b82f6, #6366f1); animation: progress 8s linear infinite; border-radius:2px; }
+    @keyframes progress { 0%{ width:0; } 100%{ width:100%; } }
+
+    /* Custom cursor */
+    .custom-cursor { position:fixed; width:20px; height:20px; border-radius:50%; background: radial-gradient(circle, rgba(59,130,246,0.8), transparent); pointer-events:none; z-index:99999; transition: transform 0.05s; mix-blend-mode:screen; }
+    .cursor-trail { position:fixed; width:8px; height:8px; border-radius:50%; background:rgba(59,130,246,0.3); pointer-events:none; z-index:99998; transition: all 0.15s ease; }
+
+    /* Music btn */
+    .music-btn { position:fixed; bottom:1.5rem; right:1.5rem; z-index:100; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(15,15,30,0.8); border:1px solid rgba(59,130,246,0.3); backdrop-filter:blur(10px); cursor:none; transition: all 0.3s; }
+    .music-btn:hover { border-color: rgba(59,130,246,0.8); box-shadow: 0 0 15px rgba(59,130,246,0.3); }
+
+    /* Clock */
+    .live-clock { position:fixed; top:1.25rem; right:1.25rem; z-index:100; font-size:0.7rem; letter-spacing:0.15em; color:#64748b; }
+
+    /* Archive */
+    .archive-card { background:rgba(15,15,30,0.4); border:1px solid rgba(255,255,255,0.05); border-radius:0.75rem; padding:1.5rem; transition: all 0.3s; }
+    .archive-card:hover { border-color: rgba(59,130,246,0.2); background:rgba(15,15,30,0.6); }
+
+    /* Transmission */
+    .transmission-msg { color:#4ade80; text-align:center; margin-top:1rem; font-size:0.875rem; }
+    #contact-particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .contact-particle { position:absolute; width:4px; height:4px; border-radius:50%; background:#4ade80; }
+
+    /* Easter egg rain */
+    .rain-drop { position:fixed; width:1px; background:linear-gradient(to bottom, transparent, rgba(59,130,246,0.6)); pointer-events:none; z-index:9998; animation: rain-fall linear forwards; }
+    @keyframes rain-fall { 0%{ transform:translateY(-100%); opacity:1; } 100%{ transform:translateY(100vh); opacity:0; } }
+    .easter-msg { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9999; color:#93c5fd; font-family:'Playfair Display',serif; font-size:1.5rem; text-align:center; opacity:0; animation: msg-appear 3s ease forwards; pointer-events:none; }
+    @keyframes msg-appear { 0%{ opacity:0; transform:translate(-50%,-50%) scale(0.8); } 20%{ opacity:1; transform:translate(-50%,-50%) scale(1); } 80%{ opacity:1; } 100%{ opacity:0; } }
+
+    /* Lightbox */
+    .lightbox { position:fixed; inset:0; z-index:9995; background:rgba(0,0,0,0.92); backdrop-filter:blur(20px); display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; transition: all 0.4s ease; }
+    .lightbox.active { opacity:1; visibility:visible; }
+    .lightbox img { max-width:90vw; max-height:85vh; object-fit:contain; border-radius:0.5rem; transform:scale(0.9); transition: transform 0.4s ease; }
+    .lightbox.active img { transform:scale(1); }
+    .lightbox-nav { position:absolute; top:50%; transform:translateY(-50%); width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.3s; }
+    .lightbox-nav:hover { background:rgba(59,130,246,0.3); }
+    .lightbox-close { position:absolute; top:1.5rem; right:1.5rem; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .lightbox-caption { position:absolute; bottom:2rem; left:50%; transform:translateX(-50%); color:#94a3b8; font-size:0.875rem; text-align:center; }
+
+    /* Haunting notification */
+    .haunt-notif { position:fixed; bottom:3rem; left:50%; transform:translateX(-50%); z-index:9994; color:rgba(147,197,253,0.8); font-family:'Playfair Display',serif; font-size:0.9rem; font-style:italic; opacity:0; animation: hauntFade 5s ease forwards; pointer-events:none; }
+    @keyframes hauntFade { 0%{ opacity:0; } 15%{ opacity:1; } 75%{ opacity:1; } 100%{ opacity:0; } }
+
+    /* Footer glow */
+    .footer-glow { transition: text-shadow 0.3s; }
+
+    /* Weather overlay */
+    .weather-overlay { position:fixed; inset:0; pointer-events:none; z-index:0; transition: background 2s; }
+
+    @media (max-width:768px) { body { cursor:auto; } .custom-cursor,.cursor-trail { display:none !important; } .live-clock { top:auto; bottom:4.5rem; right:1rem; } .film-grain { opacity:0.02; } }
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+ </head>
+ <body data-template-id="__page-root" class="w-full min-h-screen text-gray-200 overflow-x-hidden" style="background: linear-gradient(rgb(5, 5, 20), rgb(10, 10, 26));">
+  <!-- Film Grain -->
+  <div class="film-grain"></div><!-- Weather Overlay -->
+  <div class="weather-overlay" id="weather-overlay"></div><!-- Loading Screen -->
+  <div id="loading-screen">
+   <div class="logo-letter">
+    A
+   </div>
+   <p class="load-text" id="load-text">Loading memories... 0%</p>
+  </div>
+  <canvas id="particles-canvas"></canvas><!-- Custom Cursor -->
+  <div class="custom-cursor" id="custom-cursor"></div>
+  <div class="cursor-trail" id="trail-1"></div>
+  <div class="cursor-trail" id="trail-2"></div>
+  <div class="cursor-trail" id="trail-3"></div><!-- Floating Arabic (parallax layer) -->
+  <div class="arabic-float" style="top:20%; left:5%; animation-delay:0s;">
+   بعض الناس يكتبون... كي لا يضيعوا
+  </div>
+  <div class="arabic-float" style="top:50%; right:8%; animation-delay:-10s;">
+   الضوء أيضا له ذاكرة
+  </div>
+  <div class="arabic-float" style="top:75%; left:15%; animation-delay:-20s;">
+   كل مدينة تخفي نسخة منا
+  </div><!-- Live Clock -->
+  <div class="live-clock" id="live-clock">
+   BATNA • --:--
+  </div><!-- Music Toggle --> <button class="music-btn" id="music-btn" aria-label="Toggle ambient music"> <i data-lucide="volume-x" class="w-4 h-4 text-blue-400" id="music-icon"></i> </button> <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+   <button class="lightbox-close" id="lb-close"><i data-lucide="x" class="w-5 h-5 text-white"></i></button> <button class="lightbox-nav" style="left:1.5rem" id="lb-prev"><i data-lucide="chevron-left" class="w-5 h-5 text-white"></i></button> <button class="lightbox-nav" style="right:1.5rem" id="lb-next"><i data-lucide="chevron-right" class="w-5 h-5 text-white"></i></button> <img id="lb-img" src="" alt="">
+   <p class="lightbox-caption" id="lb-caption"></p>
+  </div><!-- Nav -->
+  <nav class="fixed top-0 w-full z-50 glass px-6 py-4">
+   <div class="max-w-6xl mx-auto flex justify-between items-center">
+    <span data-template-id="nav-logo" class="canva-text font-display text-xl font-bold" style="color: rgb(226, 232, 240); font-weight: 700; font-style: normal; font-size: 16px;">Abdennour</span>
+    <div class="hidden md:flex gap-8 text-sm tracking-wide">
+     <a href="#about" class="hover:text-blue-400 transition">About</a> <a href="#timeline" class="hover:text-blue-400 transition">Timeline</a> <a href="#portfolio" class="hover:text-blue-400 transition">Portfolio</a> <a href="#gallery" class="hover:text-blue-400 transition">Gallery</a> <a href="#contact" class="hover:text-blue-400 transition">Contact</a>
+    </div>
+   </div>
+  </nav><!-- Hero -->
+  <header class="relative w-full flex items-center justify-center" style="min-height: calc(100 * min(var(--vh, 1vh), 1vh));">
+   <div class="hero-bg depth-bg">
+    <img data-template-id="hero-bg-img" class="canva-image w-full h-full object-cover absolute inset-0" loading="lazy" src="canva://MAEaoEhfzIE/1" alt="Dramatic urban landscape with bridge spanning over dark water under moody storm clouds">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-[#050514]/70 to-[#050514]"></div>
+   </div>
+   <div class="relative z-10 text-center px-6">
+    <h1 data-template-id="hero-name" class="canva-text font-display font-900 tracking-tight mb-4 chromatic" style="color: rgb(241, 245, 249); font-weight: 900; font-style: normal; font-size: 72px;">Abdennour</h1>
+    <p class="text-lg md:text-xl text-gray-300 h-8" id="typewriter-text"></p><a href="#about" data-template-id="hero-cta" class="canva-button inline-block mt-10 px-8 py-3 rounded-full border border-blue-400/50 text-blue-300 hover:bg-blue-500/20 transition float-anim" style="color: rgb(147, 197, 253); font-weight: 500; font-style: normal; font-size: 16px;">Explore My World</a>
+   </div>
+  </header><!-- About -->
+  <section id="about" class="relative z-10 py-24 px-6">
+   <div class="max-w-3xl mx-auto glass-strong rounded-2xl p-8 md:p-12 fade-in">
+    <h2 data-template-id="about-title" class="canva-text font-display font-bold mb-6" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">About Me</h2>
+    <p data-template-id="about-text" class="canva-text leading-relaxed text-gray-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">I am a Senior Telecommunications Technician from Algeria — but beneath the cables and signals lies an artist. I see networks not just as infrastructure, but as metaphors for human connection. My world is split between the precision of fiber optics and the poetry of visual storytelling. I photograph light as if it were emotion, write words as if they were bridges, and edit cinema as if each frame held a secret. Technology gave me a career. Creativity gave me a soul.</p>
+   </div>
+  </section><!-- Timeline -->
+  <section id="timeline" class="relative z-10 py-24 px-6">
+   <div class="max-w-3xl mx-auto">
+    <h2 data-template-id="timeline-title" class="canva-text font-display font-bold text-center mb-16 fade-in" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">Signals Through Time</h2>
+    <div class="space-y-8 relative">
+     <div class="timeline-item fade-in">
+      <div class="timeline-line"></div>
+      <h3 data-template-id="tl-1-title" class="canva-text font-semibold text-blue-300" style="color: rgb(147, 197, 253); font-weight: 600; font-style: normal; font-size: 19px;">Beginnings in Telecom</h3>
+      <p data-template-id="tl-1-text" class="canva-text text-gray-400 text-sm mt-1" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Where it all started — copper wires, signal theory, and late nights troubleshooting networks across CONSTANTINE</p>
+     </div>
+     <div class="timeline-item fade-in">
+      <div class="timeline-line"></div>
+      <h3 data-template-id="tl-2-title" class="canva-text font-semibold text-blue-300" style="color: rgb(147, 197, 253); font-weight: 600; font-style: normal; font-size: 19px;">First Camera</h3>
+      <p data-template-id="tl-2-text" class="canva-text text-gray-400 text-sm mt-1" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">A borrowed lens changed everything. Light became a language I could finally speak fluently.</p>
+     </div>
+     <div class="timeline-item fade-in">
+      <div class="timeline-line"></div>
+      <h3 data-template-id="tl-3-title" class="canva-text font-semibold text-blue-300" style="color: rgb(147, 197, 253); font-weight: 600; font-style: normal; font-size: 19px;">Writing Journey</h3>
+      <p data-template-id="tl-3-text" class="canva-text text-gray-400 text-sm mt-1" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Words found me at 3AM — raw, unfiltered, demanding to be written. Poetry became my second frequency.</p>
+     </div>
+     <div class="timeline-item fade-in">
+      <div class="timeline-line"></div>
+      <h3 data-template-id="tl-4-title" class="canva-text font-semibold text-blue-300" style="color: rgb(147, 197, 253); font-weight: 600; font-style: normal; font-size: 19px;">Artistic Evolution</h3>
+      <p data-template-id="tl-4-text" class="canva-text text-gray-400 text-sm mt-1" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Cinematic edits, color grading, visual narratives — every frame became a sentence in a larger story.</p>
+     </div>
+     <div class="timeline-item fade-in">
+      <h3 data-template-id="tl-5-title" class="canva-text font-semibold text-blue-300" style="color: rgb(147, 197, 253); font-weight: 600; font-style: normal; font-size: 19px;">Future Ambitions</h3>
+      <p data-template-id="tl-5-text" class="canva-text text-gray-400 text-sm mt-1" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Building bridges between technology and art. The signal keeps evolving.</p>
+     </div>
+    </div>
+   </div>
+  </section><!-- Skills -->
+  <section id="skills" class="relative z-10 py-24 px-6">
+   <div class="max-w-5xl mx-auto">
+    <h2 data-template-id="skills-title" class="canva-text font-display font-bold text-center mb-16 fade-in" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">Skills &amp; Craft</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+     <div data-template-id="skill-1" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-1-text" class="canva-text text-sm font-medium" style="color: rgb(147, 197, 253); font-weight: 400; font-style: normal; font-size: 16px;">Telecommunications</p>
+     </div>
+     <div data-template-id="skill-2" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-2-text" class="canva-text text-sm font-medium" style="color: rgb(147, 197, 253); font-weight: 400; font-style: normal; font-size: 16px;">Networking</p>
+     </div>
+     <div data-template-id="skill-3" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-3-text" class="canva-text text-sm font-medium" style="color: rgb(147, 197, 253); font-weight: 400; font-style: normal; font-size: 16px;">Fiber Optics</p>
+     </div>
+     <div data-template-id="skill-4" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-4-text" class="canva-text text-sm font-medium" style="color: rgb(147, 197, 253); font-weight: 400; font-style: normal; font-size: 16px;">Troubleshooting</p>
+     </div>
+     <div data-template-id="skill-5" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-5-text" class="canva-text text-sm font-medium" style="color: rgb(165, 180, 252); font-weight: 400; font-style: normal; font-size: 16px;">Photography</p>
+     </div>
+     <div data-template-id="skill-6" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-6-text" class="canva-text text-sm font-medium" style="color: rgb(165, 180, 252); font-weight: 400; font-style: normal; font-size: 16px;">Creative Writing</p>
+     </div>
+     <div data-template-id="skill-7" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-7-text" class="canva-text text-sm font-medium" style="color: rgb(165, 180, 252); font-weight: 400; font-style: normal; font-size: 16px;">Cinematic Editing</p>
+     </div>
+     <div data-template-id="skill-8" class="canva-card skill-card glass rounded-xl p-5 text-center fade-in" style="background: rgba(15, 15, 30, 0.6);">
+      <p data-template-id="skill-8-text" class="canva-text text-sm font-medium" style="color: rgb(165, 180, 252); font-weight: 400; font-style: normal; font-size: 16px;">Visual Storytelling</p>
+     </div>
+    </div>
+   </div>
+  </section><!-- Portfolio -->
+  <section id="portfolio" class="relative z-10 py-24 px-6">
+   <div class="max-w-5xl mx-auto">
+    <h2 data-template-id="portfolio-title" class="canva-text font-display font-bold text-center mb-16 fade-in chromatic" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">Portfolio</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+     <div class="portfolio-card fade-in">
+      <div class="card-inner"><img data-template-id="portfolio-img-1" class="canva-image w-full h-64 object-cover card-img" loading="lazy" src="https://images.pexels.com/photos/243757/pexels-photo-243757.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Close-up of a camera capturing a vibrant urban scene at night with a blurred bokeh background">
+       <div class="portfolio-overlay absolute inset-0 bg-black/60 flex items-end p-6 rounded-[0.875rem]">
+        <p data-template-id="portfolio-label-1" class="canva-text font-semibold text-lg" style="color: rgb(241, 245, 249); font-weight: 400; font-style: normal; font-size: 16px;">Photography Projects</p>
+       </div>
+      </div>
+     </div>
+     <div class="portfolio-card fade-in">
+      <div class="card-inner"><img data-template-id="portfolio-img-2" class="canva-image w-full h-64 object-cover card-img" loading="lazy" src="https://images.pexels.com/photos/8774464/pexels-photo-8774464.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A dark room with computer screens displaying video editing software">
+       <div class="portfolio-overlay absolute inset-0 bg-black/60 flex items-end p-6 rounded-[0.875rem]">
+        <p data-template-id="portfolio-label-2" class="canva-text font-semibold text-lg" style="color: rgb(241, 245, 249); font-weight: 400; font-style: normal; font-size: 16px;">Cinematic Edits</p>
+       </div>
+      </div>
+     </div>
+     <div class="portfolio-card fade-in">
+      <div class="card-inner"><img data-template-id="portfolio-img-3" class="canva-image w-full h-64 object-cover card-img" loading="lazy" src="https://images.pexels.com/photos/243338/pexels-photo-243338.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A dark moody image of a pen casting a shadow over writing on paper">
+       <div class="portfolio-overlay absolute inset-0 bg-black/60 flex items-end p-6 rounded-[0.875rem]">
+        <p data-template-id="portfolio-label-3" class="canva-text font-semibold text-lg" style="color: rgb(241, 245, 249); font-weight: 400; font-style: normal; font-size: 16px;">Writing Pieces</p>
+       </div>
+      </div>
+     </div>
+     <div class="portfolio-card fade-in">
+      <div class="card-inner"><img data-template-id="portfolio-img-4" class="canva-image w-full h-64 object-cover card-img" loading="lazy" src="https://images.pexels.com/photos/16841056/pexels-photo-16841056.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Silhouette of transmission towers against a vibrant orange sunset sky">
+       <div class="portfolio-overlay absolute inset-0 bg-black/60 flex items-end p-6 rounded-[0.875rem]">
+        <p data-template-id="portfolio-label-4" class="canva-text font-semibold text-lg" style="color: rgb(241, 245, 249); font-weight: 400; font-style: normal; font-size: 16px;">Technical Telecom Projects</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section><!-- Now Playing -->
+  <section class="relative z-10 py-20 px-6">
+   <div class="max-w-md mx-auto glass rounded-2xl p-6 fade-in">
+    <p data-template-id="now-playing-label" class="canva-text text-xs tracking-widest uppercase text-gray-500 mb-4" style="color: rgb(100, 116, 139); font-weight: 600; font-style: normal; font-size: 16px;">NOW PLAYING</p>
+    <div class="space-y-3">
+     <p data-template-id="np-1" class="canva-text text-gray-200 text-sm" style="color: rgb(226, 232, 240); font-weight: 400; font-style: normal; font-size: 16px;">♪ Cigarettes After Sex — Apocalypse</p>
+     <p data-template-id="np-2" class="canva-text text-gray-200 text-sm" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">♪ The Weeknd — After Hours</p>
+     <p data-template-id="np-3" class="canva-text text-gray-200 text-sm" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">♪ Hans Zimmer — Time</p>
+     <p data-template-id="np-4" class="canva-text text-gray-200 text-sm" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">♪ Synthwave Playlist — Midnight Drive</p>
+    </div>
+    <div class="mt-4 w-full bg-white/10 rounded-full overflow-hidden h-[3px]">
+     <div class="now-playing-bar"></div>
+    </div>
+   </div>
+  </section><!-- Quote -->
+  <section class="relative z-10 py-32 px-6">
+   <div class="max-w-3xl mx-auto text-center fade-in">
+    <blockquote data-template-id="quote-text" class="canva-text font-display italic text-2xl md:text-4xl leading-relaxed text-gray-200" style="color: rgb(226, 232, 240); font-weight: 400; font-style: normal; font-size: 16px;">"Some people build networks with cables. Others build them with emotions."</blockquote>
+    <p data-template-id="quote-author" class="canva-text mt-6 text-blue-400 text-sm tracking-widest uppercase" style="color: rgb(96, 165, 250); font-weight: 400; font-style: normal; font-size: 16px;">— Abdennour</p>
+   </div>
+  </section><!-- Gallery -->
+  <section id="gallery" class="relative z-10 py-24 px-6">
+   <div class="max-w-6xl mx-auto">
+    <h2 data-template-id="gallery-title" class="canva-text font-display font-bold text-center mb-16 fade-in" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">Gallery</h2>
+    <div class="columns-2 md:columns-3 gap-4 space-y-4">
+     <div class="gallery-item rounded-xl overflow-hidden fade-in" data-lb-idx="0"><img data-template-id="gallery-img-1" class="canva-image w-full object-cover" loading="lazy" src="https://images.pexels.com/photos/29433729/pexels-photo-29433729.png?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Artistic portrait with dramatic shadow play capturing a moody expression">
+     </div>
+     <div class="gallery-item rounded-xl overflow-hidden fade-in" data-lb-idx="1"><img data-template-id="gallery-img-2" class="canva-image w-full object-cover" loading="lazy" src="https://images.pexels.com/photos/8640331/pexels-photo-8640331.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Glowing neon blue optical fibers creating a futuristic atmosphere">
+     </div>
+     <div class="gallery-item rounded-xl overflow-hidden fade-in" data-lb-idx="2"><img data-template-id="gallery-img-3" class="canva-image w-full object-cover" loading="lazy" src="https://images.pexels.com/photos/13292189/pexels-photo-13292189.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="Stunning view of Algerian sand dunes with warm sunlight creating dramatic shadows">
+     </div>
+     <div class="gallery-item rounded-xl overflow-hidden fade-in" data-lb-idx="3"><img data-template-id="gallery-img-4" class="canva-image w-full object-cover" loading="lazy" src="https://images.pexels.com/photos/696080/pexels-photo-696080.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A moody close-up of vintage typewriter keys capturing nostalgia">
+     </div>
+     <div class="gallery-item rounded-xl overflow-hidden fade-in" data-lb-idx="4"><img data-template-id="gallery-img-5" class="canva-image w-full object-cover" loading="lazy" src="https://images.pexels.com/photos/11290329/pexels-photo-11290329.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A cinematic view of Berlin streets at night reflecting city lights on a rainy evening">
+     </div>
+     <div class="gallery-item rounded-xl overflow-hidden fade-in" data-lb-idx="5"><img data-template-id="gallery-img-6" class="canva-image w-full object-cover" loading="lazy" src="https://images.pexels.com/photos/1252890/pexels-photo-1252890.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800" alt="A stunning view of the Milky Way galaxy filling the night sky">
+     </div>
+    </div>
+   </div>
+  </section><!-- Contact -->
+  <section id="contact" class="relative z-10 py-24 px-6">
+   <div class="max-w-2xl mx-auto glass-strong rounded-2xl p-8 md:p-12 fade-in relative">
+    <div id="contact-particles"></div>
+    <h2 data-template-id="contact-title" class="canva-text font-display font-bold text-center mb-8" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">Get In Touch</h2>
+    <form id="contact-form" class="space-y-5">
+     <div><label data-template-id="contact-name-label" for="c-name" class="canva-text text-sm text-gray-400 mb-1 block" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Your Name</label><input id="c-name" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition">
+     </div>
+     <div><label data-template-id="contact-email-label" for="c-email" class="canva-text text-sm text-gray-400 mb-1 block" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Your Email</label><input id="c-email" type="email" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition">
+     </div>
+     <div><label data-template-id="contact-msg-label" for="c-msg" class="canva-text text-sm text-gray-400 mb-1 block" style="color: rgb(148, 163, 184); font-weight: 400; font-style: normal; font-size: 16px;">Your Message</label><textarea id="c-msg" rows="4" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500 transition resize-none"></textarea>
+     </div><button data-template-id="contact-submit" type="submit" class="canva-button w-full py-3 rounded-lg font-semibold transition hover:opacity-90" style="background: linear-gradient(135deg, rgb(59, 130, 246), rgb(99, 102, 241)); color: rgb(255, 255, 255); font-weight: 600; font-style: normal; font-size: 16px;">Send Message</button>
+    </form>
+    <p id="form-success" class="hidden transmission-msg">✓ Transmission Received</p>
+    <div class="flex justify-center gap-6 mt-8">
+     <a href="#" aria-label="Instagram"><i data-lucide="instagram" class="w-5 h-5 text-gray-400 hover:text-blue-400 transition"></i></a> <a href="#" aria-label="Twitter"><i data-lucide="twitter" class="w-5 h-5 text-gray-400 hover:text-blue-400 transition"></i></a> <a href="#" aria-label="Mail"><i data-lucide="mail" class="w-5 h-5 text-gray-400 hover:text-blue-400 transition"></i></a> <a href="#" aria-label="Linkedin"><i data-lucide="linkedin" class="w-5 h-5 text-gray-400 hover:text-blue-400 transition"></i></a>
+    </div>
+   </div>
+  </section><!-- Archive -->
+  <section class="relative z-10 py-24 px-6">
+   <div class="max-w-3xl mx-auto">
+    <h2 data-template-id="archive-title" class="canva-text font-display font-bold text-center mb-12 fade-in" style="color: rgb(241, 245, 249); font-weight: 700; font-style: normal; font-size: 24px;">Archive</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+     <div class="archive-card text-center fade-in">
+      <p data-template-id="archive-1" class="canva-text text-gray-500 text-sm" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Unfinished texts</p>
+     </div>
+     <div class="archive-card text-center fade-in">
+      <p data-template-id="archive-2" class="canva-text text-gray-500 text-sm" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Blurred photos</p>
+     </div>
+     <div class="archive-card text-center fade-in">
+      <p data-template-id="archive-3" class="canva-text text-gray-500 text-sm" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Voice notes</p>
+     </div>
+     <div class="archive-card text-center fade-in">
+      <p data-template-id="archive-4" class="canva-text text-gray-500 text-sm" style="color: rgb(100, 116, 139); font-weight: 400; font-style: normal; font-size: 16px;">Thoughts at 3AM</p>
+     </div>
+    </div>
+   </div>
+  </section>
+  <footer class="relative z-10 py-8 text-center">
+   <p data-template-id="footer-text" class="canva-text text-gray-500 text-xs footer-glow" id="footer-text-el" style="color: rgb(75, 85, 99); font-weight: 400; font-style: normal; font-size: 16px;">We are all signals trying to reach someone.</p>
+  </footer>
+  <script src="/_sdk/editing_sdk.js"></script>
+  <script>
+(function() {
+  const isMobile = window.innerWidth < 768;
+
+  // --- Loading screen with image tracking ---
+  const allImages = document.querySelectorAll('img');
+  let loaded = 0;
+  const total = allImages.length || 1;
+  const loadText = document.getElementById('load-text');
+
+  function updateLoadProgress() {
+    loaded++;
+    const pct = Math.min(Math.round((loaded / total) * 100), 100);
+    loadText.textContent = `Loading memories... ${pct}%`;
+    if (loaded >= total) finishLoading();
+  }
+  function finishLoading() {
+    setTimeout(() => document.getElementById('loading-screen').classList.add('hide'), 400);
+  }
+  allImages.forEach(img => {
+    if (img.complete) updateLoadProgress();
+    else { img.addEventListener('load', updateLoadProgress); img.addEventListener('error', updateLoadProgress); }
+  });
+  // Fallback
+  setTimeout(finishLoading, 5000);
+
+  // --- Typewriter ---
+  const phrases = ['Telecommunications Technician', 'Writer', 'Visual Storyteller'];
+  let pi = 0, ci = 0, deleting = false;
+  const tw = document.getElementById('typewriter-text');
+  function type() {
+    const current = phrases[pi];
+    tw.innerHTML = (deleting ? current.substring(0, ci--) : current.substring(0, ci++)) + '<span class="typewriter-cursor">|</span>';
+    if (!deleting && ci > current.length) { setTimeout(() => { deleting = true; type(); }, 1800); return; }
+    if (deleting && ci < 0) { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(type, 400); return; }
+    setTimeout(type, deleting ? 40 : 80);
+  }
+  type();
+
+  // --- Particles ---
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  const particleCount = isMobile ? 20 : 60;
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for (let i = 0; i < particleCount; i++) particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * (isMobile ? 0.1 : 0.3), vy: (Math.random() - 0.5) * (isMobile ? 0.1 : 0.3), r: Math.random() * 1.5 + 0.5 });
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(100,150,255,0.3)'; ctx.fill();
+    });
+    requestAnimationFrame(animateParticles);
+  }
+  animateParticles();
+
+  // --- Custom cursor (desktop only) ---
+  if (!isMobile) {
+    const cursor = document.getElementById('custom-cursor');
+    const trails = [document.getElementById('trail-1'), document.getElementById('trail-2'), document.getElementById('trail-3')];
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursor.style.left = (mouseX - 10) + 'px'; cursor.style.top = (mouseY - 10) + 'px';
+    });
+    let trailPositions = [{x:0,y:0},{x:0,y:0},{x:0,y:0}];
+    function updateTrails() {
+      trailPositions.forEach((tp, i) => {
+        const target = i === 0 ? {x: mouseX, y: mouseY} : trailPositions[i-1];
+        tp.x += (target.x - tp.x) * 0.3; tp.y += (target.y - tp.y) * 0.3;
+        trails[i].style.left = (tp.x - 4) + 'px'; trails[i].style.top = (tp.y - 4) + 'px';
+      });
+      requestAnimationFrame(updateTrails);
+    }
+    updateTrails();
+  }
+
+  // --- Scroll: depth blur + parallax ---
+  let scrollTimeout;
+  window.addEventListener('scroll', () => {
+    document.body.classList.add('scrolling');
+    clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(() => document.body.classList.remove('scrolling'), 150);
+
+    // Parallax for arabic floats
+    if (!isMobile) {
+      const sy = window.scrollY;
+      document.querySelectorAll('.arabic-float').forEach((el, i) => {
+        el.style.transform = `translateY(${-sy * (0.05 + i * 0.02)}px)`;
+      });
+    }
+  }, { passive: true });
+
+  // --- Fade in + signal distortion on section entry ---
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        e.target.classList.add('signal-distort');
+        setTimeout(() => e.target.classList.remove('signal-distort'), 300);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+  // Timeline glow
+  const tlObs = new IntersectionObserver(entries => {
+    entries.forEach(e => e.target.classList.toggle('glow-active', e.isIntersecting));
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.timeline-item').forEach(el => tlObs.observe(el));
+
+  // --- Contact form ---
+  document.getElementById('contact-form').addEventListener('submit', e => {
+    e.preventDefault();
+    document.getElementById('form-success').classList.remove('hidden');
+    e.target.reset();
+    const container = document.getElementById('contact-particles');
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div'); p.className = 'contact-particle';
+      p.style.left = '50%'; p.style.top = '50%';
+      const angle = (Math.PI * 2 * i) / 20; const dist = 80 + Math.random() * 60;
+      p.style.transition = 'all 1s ease-out'; container.appendChild(p);
+      requestAnimationFrame(() => { p.style.left = `calc(50% + ${Math.cos(angle)*dist}px)`; p.style.top = `calc(50% + ${Math.sin(angle)*dist}px)`; p.style.opacity = '0'; });
+      setTimeout(() => p.remove(), 1000);
+    }
+    setTimeout(() => document.getElementById('form-success').classList.add('hidden'), 3000);
+  });
+
+  // --- Clock ---
+  function updateClock() {
+    const time = new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Algiers', hour: '2-digit', minute: '2-digit' });
+    document.getElementById('live-clock').textContent = `BATNA • ${time}`;
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  // --- Music (Web Audio - ambient filtered noise) ---
+  let audioCtx = null, musicPlaying = false, noiseNode = null, noiseGain = null, analyser = null;
+  document.getElementById('music-btn').addEventListener('click', () => {
+    const icon = document.getElementById('music-icon');
+    if (!musicPlaying) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Create ambient noise with heavy filtering for rain/pad-like sound
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      noiseNode = audioCtx.createBufferSource();
+      noiseNode.buffer = buffer; noiseNode.loop = true;
+      // Low-pass for rain feel
+      const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = 1;
+      // Bandpass for warmth
+      const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 250; bp.Q.value = 0.5;
+      noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0;
+      analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+      noiseNode.connect(lp).connect(bp).connect(noiseGain).connect(analyser).connect(audioCtx.destination);
+      noiseNode.start();
+      // Fade in
+      noiseGain.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 1.5);
+      musicPlaying = true;
+      icon.setAttribute('data-lucide', 'volume-2');
+      startFooterGlow();
+    } else {
+      if (noiseGain) {
+        noiseGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+        setTimeout(() => { if (noiseNode) { noiseNode.stop(); noiseNode = null; } }, 1100);
+      }
+      musicPlaying = false;
+      icon.setAttribute('data-lucide', 'volume-x');
+    }
+    lucide.createIcons();
+  });
+
+  // --- Footer audio-reactive glow ---
+  let glowRAF = null;
+  function startFooterGlow() {
+    const footer = document.getElementById('footer-text-el');
+    if (!footer || !analyser) return;
+    const dataArr = new Uint8Array(analyser.frequencyBinCount);
+    function glowLoop() {
+      if (!musicPlaying) { footer.style.textShadow = 'none'; return; }
+      analyser.getByteFrequencyData(dataArr);
+      const avg = dataArr.reduce((a,b) => a+b, 0) / dataArr.length;
+      const intensity = Math.min(avg / 128, 1);
+      footer.style.textShadow = `0 0 ${8 + intensity * 20}px rgba(59,130,246,${0.2 + intensity * 0.5})`;
+      glowRAF = requestAnimationFrame(glowLoop);
+    }
+    glowLoop();
+  }
+
+  // --- Lightbox ---
+  const galleryImages = [];
+  let lbIdx = 0;
+  document.querySelectorAll('.gallery-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const img = item.querySelector('img');
+      if (!img || !img.src) return;
+      lbIdx = parseInt(item.dataset.lbIdx) || 0;
+      openLightbox();
+    });
+  });
+  function collectGalleryImages() {
+    galleryImages.length = 0;
+    document.querySelectorAll('.gallery-item img').forEach(img => {
+      galleryImages.push({ src: img.src, alt: img.alt });
+    });
+  }
+  function openLightbox() {
+    collectGalleryImages();
+    if (!galleryImages.length) return;
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const cap = document.getElementById('lb-caption');
+    lbImg.src = galleryImages[lbIdx].src;
+    lbImg.alt = galleryImages[lbIdx].alt;
+    cap.textContent = galleryImages[lbIdx].alt;
+    lb.classList.add('active');
+  }
+  document.getElementById('lb-close').addEventListener('click', () => document.getElementById('lightbox').classList.remove('active'));
+  document.getElementById('lb-prev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + galleryImages.length) % galleryImages.length; openLightbox(); });
+  document.getElementById('lb-next').addEventListener('click', () => { lbIdx = (lbIdx + 1) % galleryImages.length; openLightbox(); });
+  document.getElementById('lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('active'); });
+
+  // --- Dynamic weather mode ---
+  const hour = new Date().getHours();
+  const isNight = hour < 6 || hour >= 20;
+  const weatherEl = document.getElementById('weather-overlay');
+  if (isNight) {
+    weatherEl.style.background = 'radial-gradient(ellipse at 50% 0%, rgba(30,40,80,0.15), transparent 70%)';
+    document.documentElement.style.setProperty('--particle-opacity', '0.5');
+  } else {
+    weatherEl.style.background = 'radial-gradient(ellipse at 50% 0%, rgba(100,150,220,0.05), transparent 70%)';
+  }
+
+  // --- Haunting notification ---
+  const hauntDelay = (60 + Math.random() * 120) * 1000;
+  setTimeout(() => {
+    const notif = document.createElement('div');
+    notif.className = 'haunt-notif';
+    notif.textContent = 'Someone is remembering you.';
+    document.body.appendChild(notif);
+    setTimeout(() => notif.remove(), 5500);
+  }, hauntDelay);
+
+  // --- Easter egg ---
+  let typedKeys = '';
+  document.addEventListener('keydown', e => {
+    typedKeys += e.key.toLowerCase();
+    if (typedKeys.length > 10) typedKeys = typedKeys.slice(-10);
+    if (typedKeys.includes('rani') || typedKeys.includes('nostalgia')) { typedKeys = ''; triggerEasterEgg(); }
+  });
+  function triggerEasterEgg() {
+    for (let i = 0; i < 50; i++) {
+      const drop = document.createElement('div'); drop.className = 'rain-drop';
+      drop.style.left = Math.random()*100+'%'; drop.style.height = (20+Math.random()*40)+'px';
+      drop.style.animationDuration = (0.5+Math.random()*0.5)+'s'; drop.style.animationDelay = Math.random()+'s';
+      document.body.appendChild(drop); setTimeout(() => drop.remove(), 2000);
+    }
+    const msg = document.createElement('div'); msg.className = 'easter-msg';
+    msg.textContent = '"Some signals are meant only for those who listen."';
+    document.body.appendChild(msg); setTimeout(() => msg.remove(), 3500);
+  }
+
+  lucide.createIcons();
+})();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a014c1f20e69d6d2',t:'MTc3OTcxNDM4OA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body></html>
